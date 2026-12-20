@@ -1,13 +1,13 @@
 {
   "enabled": true,
-  "heading": "Loan offers",
-  "note": "Opens a partner page. Loany does not take the application. The numbers you type stay on this phone.",
+  "heading": "Need money? Here are the offers",
+  "note": "Tap an offer to open it.",
   "offers": [
     {
       "id": "finn-zet",
       "enabled": true,
       "title": "Explore more loan offers",
-      "detail": "See offers from partner brands. That page will ask for your name and phone number.",
+      "detail": "See offers from partner brands.",
       "cta": "See offers",
       "url": "https://wee.bnking.in/c/YTc4NDUxM"
     }
