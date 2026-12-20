@@ -10,14 +10,6 @@
       "detail": "See current options in one place.",
       "cta": "View offers",
       "url": "https://wee.bnking.in/c/YTc4NDUxM"
-    },
-    {
-      "id": "second-demo",
-      "enabled": true,
-      "title": "Another loan option",
-      "detail": "A second offer, shown under the first.",
-      "cta": "View offers",
-      "url": "https://wee.bnking.in/c/YTc4NDUxM"
     }
   ]
 }
