@@ -10,3 +10,5 @@ Set `"enabled": false` to hide every offer in the app. Add or remove items in `"
 The app reads:
 
 `https://raw.githubusercontent.com/arunbhatg/loany-offers/main/offers.json`
+
+Control page: `https://arunbhatg.github.io/loany-offers/`
