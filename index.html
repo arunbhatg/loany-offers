@@ -107,7 +107,7 @@
       }
 
       function emptyOffer() {
-        return { id: "offer-" + Date.now(), enabled: true, title: "", detail: "", cta: "See offer", url: "https://" };
+        return { id: "offer-" + Date.now(), enabled: true, title: "", detail: "", cta: "View offers", url: "https://" };
       }
 
       function renderOffers() {
@@ -158,14 +158,14 @@
       function currentConfig() {
         return {
           enabled: $("enabled").checked,
-          heading: $("heading").value.trim() || "Loan offers",
+          heading: $("heading").value.trim() || "Need a loan?",
           note: $("note").value.trim(),
           offers: state.offers.map((offer, index) => ({
             id: offer.id || "offer-" + (index + 1),
             enabled: offer.enabled !== false,
             title: String(offer.title || "").trim(),
             detail: String(offer.detail || "").trim(),
-            cta: String(offer.cta || "See offer").trim(),
+            cta: String(offer.cta || "View offers").trim(),
             url: String(offer.url || "").trim(),
           })),
         };
@@ -176,7 +176,7 @@
         if (!response.ok) throw new Error("Could not load offers.json");
         const config = await response.json();
         $("enabled").checked = config.enabled === true;
-        $("heading").value = config.heading || "Loan offers";
+        $("heading").value = config.heading || "Need a loan?";
         $("note").value = config.note || "";
         state.offers = Array.isArray(config.offers) ? config.offers : [];
         renderOffers();
