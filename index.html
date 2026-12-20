@@ -54,6 +54,7 @@
       }
       .primary { background: var(--ivory); color: var(--bg); font-weight: 700; }
       .ghost { background: transparent; color: var(--ivory); border: 1px solid var(--line); }
+      .ghost:disabled { opacity: 0.4; cursor: default; }
       .danger { background: transparent; color: var(--danger); border: 1px solid var(--line); }
       .switch { display: flex; gap: 10px; align-items: center; }
       .status { min-height: 24px; margin-top: 12px; }
@@ -65,7 +66,7 @@
   <body>
     <main>
       <h1>Loan offers</h1>
-      <p>Turn offers on or off, and change the links. The app reads this page’s <code>offers.json</code>. You do not need a new app build for these changes. One offer shows as a full card. Two or more become a swipe row.</p>
+      <p>Turn offers on or off, and change the links. The app reads this page’s <code>offers.json</code>. You do not need a new app build for these changes. One offer shows as a full card. Two or more stack in this order, so every offer is visible.</p>
 
       <div class="card">
         <label>GitHub token with permission to edit this repo</label>
@@ -128,6 +129,10 @@
             <input data-k="cta" value="${escapeAttr(offer.cta)}" />
             <label>Redirect link</label>
             <input data-k="url" value="${escapeAttr(offer.url)}" />
+            <p>
+              <button class="ghost" type="button" data-up="${index}" ${index === 0 ? "disabled" : ""}>Move up</button>
+              <button class="ghost" type="button" data-down="${index}" ${index === state.offers.length - 1 ? "disabled" : ""}>Move down</button>
+            </p>
             <button class="danger" type="button" data-remove="${index}">Remove this offer</button>
           `;
           card.querySelectorAll("[data-k]").forEach((field) => {
@@ -140,6 +145,14 @@
               state.offers[index][key] = field.type === "checkbox" ? field.checked : field.value;
             });
           });
+          const move = (from, to) => {
+            if (to < 0 || to >= state.offers.length) return;
+            const [row] = state.offers.splice(from, 1);
+            state.offers.splice(to, 0, row);
+            renderOffers();
+          };
+          card.querySelector("[data-up]").addEventListener("click", () => move(index, index - 1));
+          card.querySelector("[data-down]").addEventListener("click", () => move(index, index + 1));
           card.querySelector("[data-remove]").addEventListener("click", () => {
             state.offers.splice(index, 1);
             renderOffers();
