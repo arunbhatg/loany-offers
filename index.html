@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Loany loan offers</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #141311;
+        --raised: #2c2822;
+        --line: #6e665c;
+        --ivory: #fff8ee;
+        --muted: #e6dfd2;
+        --copper: #f2b56a;
+        --danger: #f0b2a6;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        background: var(--bg);
+        color: var(--ivory);
+      }
+      main { max-width: 760px; margin: 0 auto; padding: 28px 20px 80px; }
+      h1 { font-size: 32px; margin: 0 0 8px; }
+      p, label, .hint { color: var(--muted); line-height: 1.45; }
+      .card {
+        background: var(--raised);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 16px;
+        margin-top: 14px;
+      }
+      .row { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+      input, textarea {
+        width: 100%;
+        margin-top: 6px;
+        margin-bottom: 12px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ivory);
+        font: inherit;
+      }
+      textarea { min-height: 72px; resize: vertical; }
+      button {
+        border: 0;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font: inherit;
+        cursor: pointer;
+      }
+      .primary { background: var(--ivory); color: var(--bg); font-weight: 700; }
+      .ghost { background: transparent; color: var(--ivory); border: 1px solid var(--line); }
+      .danger { background: transparent; color: var(--danger); border: 1px solid var(--line); }
+      .switch { display: flex; gap: 10px; align-items: center; }
+      .status { min-height: 24px; margin-top: 12px; }
+      .ok { color: #b7e7cc; }
+      .bad { color: var(--danger); }
+      a { color: var(--copper); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Loan offers</h1>
+      <p>Turn offers on or off, and change the links. The app reads this page’s <code>offers.json</code>. You do not need a new app build for these changes.</p>
+
+      <div class="card">
+        <label>GitHub token with permission to edit this repo</label>
+        <input id="token" type="password" autocomplete="off" placeholder="ghp_… or github_pat_…" />
+        <p class="hint">The token stays in this browser only. Create one at <a href="https://github.com/settings/tokens" target="_blank" rel="noreferrer">github.com/settings/tokens</a> with <code>repo</code> access. You can also edit <a href="https://github.com/arunbhatg/loany-offers/edit/main/offers.json" target="_blank" rel="noreferrer">offers.json on GitHub</a>.</p>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div>
+            <strong>Show loan offers in the app</strong>
+            <p class="hint">When this is off, the app shows nothing related to offers.</p>
+          </div>
+          <label class="switch"><input id="enabled" type="checkbox" /> On</label>
+        </div>
+        <label>Heading</label>
+        <input id="heading" />
+        <label>Note under the heading</label>
+        <textarea id="note"></textarea>
+      </div>
+
+      <div id="offers"></div>
+      <p><button class="ghost" id="add" type="button">Add an offer</button></p>
+      <p><button class="primary" id="save" type="button">Save and publish</button></p>
+      <p class="status" id="status"></p>
+    </main>
+    <script>
+      const OWNER = "arunbhatg";
+      const REPO = "loany-offers";
+      const PATH = "offers.json";
+      const TOKEN_KEY = "loany.offers.token";
+      const state = { sha: "", offers: [] };
+
+      const $ = (id) => document.getElementById(id);
+
+      function setStatus(text, ok) {
+        $("status").textContent = text;
+        $("status").className = "status " + (ok ? "ok" : "bad");
+      }
+
+      function emptyOffer() {
+        return { id: "offer-" + Date.now(), enabled: true, title: "", detail: "", cta: "See offer", url: "https://" };
+      }
+
+      function renderOffers() {
+        $("offers").innerHTML = "";
+        state.offers.forEach((offer, index) => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="row">
+              <strong>Offer ${index + 1}</strong>
+              <label class="switch"><input data-k="enabled" type="checkbox" ${offer.enabled !== false ? "checked" : ""} /> Show</label>
+            </div>
+            <label>Title</label>
+            <input data-k="title" value="${escapeAttr(offer.title)}" />
+            <label>Detail</label>
+            <textarea data-k="detail">${escapeHtml(offer.detail)}</textarea>
+            <label>Button label</label>
+            <input data-k="cta" value="${escapeAttr(offer.cta)}" />
+            <label>Redirect link</label>
+            <input data-k="url" value="${escapeAttr(offer.url)}" />
+            <button class="danger" type="button" data-remove="${index}">Remove this offer</button>
+          `;
+          card.querySelectorAll("[data-k]").forEach((field) => {
+            field.addEventListener("input", () => {
+              const key = field.getAttribute("data-k");
+              state.offers[index][key] = field.type === "checkbox" ? field.checked : field.value;
+            });
+            field.addEventListener("change", () => {
+              const key = field.getAttribute("data-k");
+              state.offers[index][key] = field.type === "checkbox" ? field.checked : field.value;
+            });
+          });
+          card.querySelector("[data-remove]").addEventListener("click", () => {
+            state.offers.splice(index, 1);
+            renderOffers();
+          });
+          $("offers").appendChild(card);
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+      }
+      function escapeAttr(value) {
+        return escapeHtml(value).replace(/"/g, "&quot;");
+      }
+
+      function currentConfig() {
+        return {
+          enabled: $("enabled").checked,
+          heading: $("heading").value.trim() || "Loan offers",
+          note: $("note").value.trim(),
+          offers: state.offers.map((offer, index) => ({
+            id: offer.id || "offer-" + (index + 1),
+            enabled: offer.enabled !== false,
+            title: String(offer.title || "").trim(),
+            detail: String(offer.detail || "").trim(),
+            cta: String(offer.cta || "See offer").trim(),
+            url: String(offer.url || "").trim(),
+          })),
+        };
+      }
+
+      async function loadConfig() {
+        const response = await fetch("./offers.json?t=" + Date.now());
+        if (!response.ok) throw new Error("Could not load offers.json");
+        const config = await response.json();
+        $("enabled").checked = config.enabled === true;
+        $("heading").value = config.heading || "Loan offers";
+        $("note").value = config.note || "";
+        state.offers = Array.isArray(config.offers) ? config.offers : [];
+        renderOffers();
+      }
+
+      async function saveConfig() {
+        const token = $("token").value.trim();
+        if (!token) {
+          setStatus("Paste a GitHub token first, or edit offers.json on GitHub.", false);
+          return;
+        }
+        localStorage.setItem(TOKEN_KEY, token);
+        setStatus("Saving…", true);
+        const headers = {
+          Accept: "application/vnd.github+json",
+          Authorization: "Bearer " + token,
+        };
+        const current = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`, { headers });
+        if (!current.ok) throw new Error("Could not read the current file from GitHub.");
+        const meta = await current.json();
+        const body = {
+          message: "Update loan offers",
+          content: btoa(unescape(encodeURIComponent(JSON.stringify(currentConfig(), null, 2) + "\n"))),
+          sha: meta.sha,
+        };
+        const saved = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`, {
+          method: "PUT",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (!saved.ok) throw new Error("GitHub rejected the save. Check the token.");
+        setStatus("Saved. Open the app again, or bring it back to the foreground, to pick up the change.", true);
+      }
+
+      $("token").value = localStorage.getItem(TOKEN_KEY) || "";
+      $("add").addEventListener("click", () => {
+        state.offers.push(emptyOffer());
+        renderOffers();
+      });
+      $("save").addEventListener("click", () => {
+        saveConfig().catch((error) => setStatus(error.message, false));
+      });
+      loadConfig().catch((error) => setStatus(error.message, false));
+    </script>
+  </body>
+</html>
