@@ -1,12 +1,12 @@
 {
   "enabled": false,
-  "heading": "Need a loan?",
+  "heading": "Need extra cash?",
   "note": "Here are the current offers.",
   "offers": [
     {
       "id": "finn-zet",
       "enabled": true,
-      "title": "Browse loan offers",
+      "title": "Browse offers",
       "detail": "See current options in one place.",
       "cta": "View offers",
       "url": "https://wee.bnking.in/c/YTc4NDUxM"

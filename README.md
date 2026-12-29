@@ -1,6 +1,6 @@
-# Loany loan offers
+# Loany offers
 
-This folder is the remote switch for loan offers in the Loany app.
+This folder is the remote switch for offers in the Loany app.
 
 - Public config: `offers.json`
 - Control page: `index.html`
